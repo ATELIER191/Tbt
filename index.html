@@ -1,0 +1,534 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#080808">
+<title>ثابت | THABIT</title>
+<style>
+:root{
+  --bg:#080808;--surface:#121212;--surface2:#1b1b1b;--text:#f7f7f7;--muted:#a8a8a8;
+  --accent:#e50914;--line:rgba(255,255,255,.14);--sidebar:260px;
+}
+*{box-sizing:border-box;scrollbar-width:none;-ms-overflow-style:none}
+*::-webkit-scrollbar{display:none;width:0;height:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,"Segoe UI",Tahoma,Arial,sans-serif;overflow-x:hidden}
+button,input,select{font:inherit}
+button{cursor:pointer;color:inherit;border:0}
+a{color:inherit;text-decoration:none}
+
+.app{min-height:100dvh;overflow-x:hidden}
+.sidebar{
+  position:fixed;z-index:30;inset-inline-start:0;top:0;bottom:0;width:var(--sidebar);
+  background:#090909;padding:24px 20px 18px;display:flex;flex-direction:column;
+  transition:transform .26s ease,width .26s ease;border-inline-end:1px solid rgba(255,255,255,.08);
+}
+.logo{font-size:32px;line-height:1;font-weight:950;color:var(--accent);padding:8px 10px 34px}
+.nav{display:grid;gap:6px}
+.nav button{
+  display:flex;align-items:center;gap:14px;text-align:start;padding:13px 14px;
+  border-radius:10px;background:transparent;color:#c9c9c9;font-size:16px;transition:.2s;
+}
+.nav button:hover,.nav button.active{background:#1c1917;color:#fff}
+.nav button.active{font-weight:750;box-shadow:inset -3px 0 0 var(--accent)}
+html[dir="ltr"] .nav button.active{box-shadow:inset 3px 0 0 var(--accent)}
+.ico{font-size:20px;width:24px;text-align:center}
+.sidebar-bottom{margin-top:auto}
+.hide-menu{background:transparent;color:#b8b8b8;font-size:15px;padding:12px 10px;text-align:start;width:100%}
+
+.app.menu-hidden .sidebar{transform:translateX(100%)}
+html[dir="ltr"] .app.menu-hidden .sidebar{transform:translateX(-100%)}
+.app.menu-hidden .main{margin-inline-start:0}
+
+.restore-menu-btn{
+  position:fixed;bottom:20px;inset-inline-start:20px;z-index:35;
+  display:none;align-items:center;gap:8px;padding:11px 16px;border-radius:999px;
+  background:var(--accent);color:#fff;font-weight:800;font-size:14px;
+  box-shadow:0 10px 28px rgba(0,0,0,.6);
+}
+.app.menu-hidden .restore-menu-btn{display:inline-flex}
+
+.main{margin-inline-start:var(--sidebar);min-width:0;transition:margin .26s ease}
+.topbar{
+  height:84px;display:flex;align-items:center;gap:14px;padding:0 28px;
+  position:sticky;top:0;z-index:12;background:linear-gradient(180deg,#080808 82%,rgba(8,8,8,.88));backdrop-filter:blur(12px);
+}
+.mobile-logo{display:none;color:var(--accent);font-size:22px;font-weight:950;white-space:nowrap}
+.searchbox{
+  height:48px;width:min(620px,56vw);border:1px solid rgba(255,255,255,.28);
+  border-radius:32px;display:flex;align-items:center;padding:0 16px;gap:10px;background:rgba(255,255,255,.04);
+}
+.searchbox input{background:transparent;border:0;outline:0;color:#fff;flex:1;min-width:0;font-size:15px}
+.top-actions{margin-inline-start:auto;display:flex;gap:8px;align-items:center}
+.icon-btn,.lang-select{
+  background:#151515;border:1px solid var(--line);color:#e8e8e8;
+  height:40px;padding:0 12px;border-radius:10px;font-size:13px;font-weight:700;
+}
+.icon-btn:hover{border-color:var(--accent);color:var(--accent)}
+
+.content{padding:12px 28px 72px}
+.hero-carousel{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory}
+.hero{
+  flex:0 0 92%;scroll-snap-align:start;height:440px;border-radius:18px;
+  position:relative;overflow:hidden;background:#161616;display:flex;align-items:center;
+  background-position:center;background-size:cover;border:1px solid var(--line);
+}
+.hero::before{
+  content:"";position:absolute;inset:0;
+  background:linear-gradient(90deg,rgba(8,8,8,.92) 0%,rgba(8,8,8,.62) 55%,rgba(8,8,8,.28) 100%),
+              linear-gradient(0deg,rgba(8,8,8,.9),transparent 48%);
+}
+.hero-info{position:relative;z-index:1;width:min(600px,84%);padding:28px 32px;text-align:start}
+.tags{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.tag{padding:5px 11px;border-radius:6px;background:rgba(255,255,255,.15);font-size:12px;font-weight:700}
+.rating{color:#ffdf48}
+.hero h1{font-size:clamp(26px,3.6vw,50px);line-height:1.12;margin:0 0 10px;font-weight:900}
+.meta{display:flex;align-items:center;gap:8px;color:#d6d6d6;font-size:13px;margin-bottom:10px;flex-wrap:wrap}
+.age{border:1px solid rgba(255,255,255,.45);padding:2px 7px;border-radius:5px;font-size:11px}
+.hero p{color:#e2e2e2;font-size:14px;line-height:1.65;margin:0;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.cast-row{display:flex;align-items:center;gap:10px;margin-top:12px;flex-wrap:wrap}
+.cast-avatars{display:flex}
+.cast-avatars img{width:34px;height:34px;border-radius:50%;object-fit:cover;border:2px solid #0b0b0b;margin-inline-start:-10px;background:#222}
+.cast-avatars img:first-child{margin-inline-start:0}
+.hero-buttons{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
+.primary-btn,.ghost-btn{padding:10px 18px;border-radius:9px;font-weight:750;font-size:14px;display:inline-flex;align-items:center;gap:8px}
+.primary-btn{background:var(--accent);color:#fff}
+.ghost-btn{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.28)}
+
+.section{margin-top:28px}
+.section-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:13px}
+.section-head h2{font-size:20px;margin:0;font-weight:850}
+.see-all{background:transparent;color:#bbb;font-size:13px}
+.cards{display:flex;gap:14px;overflow-x:auto;padding-bottom:4px}
+.movie-card{
+  flex:0 0 240px;height:154px;border-radius:14px;overflow:hidden;position:relative;
+  background:#181818;cursor:pointer;transition:.2s;border:1px solid rgba(255,255,255,.08);
+}
+.movie-card:hover{transform:translateY(-4px);border-color:var(--accent)}
+.movie-card img{width:100%;height:100%;object-fit:cover;display:block}
+.movie-card::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(0,0,0,.92) 8%,rgba(0,0,0,.15) 65%)}
+.card-label{position:absolute;z-index:2;bottom:12px;inset-inline:12px;font-size:15px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card-tag{position:absolute;top:10px;inset-inline-start:10px;z-index:2;background:rgba(15,15,15,.78);padding:4px 9px;border-radius:6px;font-size:11px;font-weight:700}
+.card-rating{position:absolute;top:10px;inset-inline-end:10px;z-index:2;color:#ffe04a;background:rgba(15,15,15,.82);padding:4px 7px;border-radius:6px;font-size:11px;font-weight:800}
+.mini-poster{flex-basis:150px;height:224px}
+.progress{height:4px;background:rgba(255,255,255,.25);position:absolute;z-index:3;bottom:0;inset-inline:0}
+.progress span{height:100%;display:block;background:var(--accent)}
+.episode-chip{position:absolute;z-index:3;bottom:11px;inset-inline-end:9px;background:rgba(9,9,9,.92);border:1px solid var(--accent);padding:3px 7px;border-radius:6px;font-size:11px;font-weight:800}
+
+.page-title{font-size:26px;margin:6px 0 16px}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 6px}
+.filter{background:#191919;border:1px solid var(--line);color:#ddd;padding:8px 14px;border-radius:25px;font-size:13px;font-weight:700}
+.filter.active,.filter:hover{background:var(--accent);border-color:var(--accent);color:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:14px}
+.grid .movie-card{height:142px;min-width:0}
+.empty{color:#aaa;padding:28px;background:#131313;border-radius:12px;text-align:center}
+
+.settings-panel{background:#141414;border:1px solid var(--line);padding:22px;border-radius:16px;max-width:720px;display:grid;gap:18px}
+.swatch-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.swatch-btn{padding:8px 14px;border-radius:999px;background:#1d1d1d;border:2px solid transparent;display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:700}
+.swatch-btn i{width:16px;height:16px;border-radius:50%;display:inline-block}
+.swatch-btn.active{border-color:#fff}
+
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:50;display:grid;place-items:center;padding:14px;overflow:auto}
+.modal.hidden{display:none}
+.modal-box{width:min(1000px,100%);max-height:94dvh;overflow:auto;background:#141414;border:1px solid var(--line);border-radius:18px;padding:20px}
+.modal-top{display:flex;justify-content:space-between;align-items:center}
+.close{background:#292929;border-radius:8px;padding:8px 13px}
+.detail{display:grid;grid-template-columns:200px 1fr;gap:20px;margin-top:16px}
+.detail img{width:100%;border-radius:12px}
+.cast-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px;margin-top:12px}
+.cast-card{background:#1b1b1b;border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center}
+.cast-card img{width:60px;height:60px;border-radius:50%;object-fit:cover;margin:0 auto 6px;display:block;background:#2a2a2a}
+.cast-card strong{display:block;font-size:12px}
+.cast-card small{color:var(--muted);font-size:11px}
+
+.seasons-tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-top:12px}
+.season-tab{padding:9px 15px;border-radius:10px;background:#1f1f1f;border:1px solid var(--line);font-size:13px;font-weight:700;white-space:nowrap}
+.season-tab.active{background:var(--accent);border-color:var(--accent);color:#fff}
+
+.episodes-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;margin-top:12px}
+.ep-card{
+  display:grid;grid-template-columns:102px 1fr;gap:10px;align-items:center;
+  background:#1b1b1b;border:1px solid var(--line);border-radius:12px;padding:8px;text-align:start;
+}
+.ep-card.active{border-color:var(--accent);background:#25181a}
+.ep-card img{width:102px;height:60px;object-fit:cover;border-radius:8px;background:#282828}
+.ep-card strong{display:block;font-size:12px}
+.ep-card small{display:block;color:var(--muted);font-size:11px;margin-top:2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+
+.player{aspect-ratio:16/9;background:#050505;border-radius:12px;overflow:hidden;margin-top:16px;border:1px solid var(--line)}
+.player iframe{width:100%;height:100%;border:0;display:block}
+.toast{position:fixed;bottom:24px;inset-inline-end:24px;background:#202020;border:1px solid var(--accent);padding:12px 18px;border-radius:10px;z-index:70;opacity:0;transform:translateY(10px);transition:.25s;pointer-events:none;font-weight:700}
+.toast.show{opacity:1;transform:none}
+
+.shade{position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:25;display:none}
+.shade.show{display:block}
+
+@media(max-width:768px){
+  :root{--sidebar:0px}
+  .sidebar{width:265px;transform:translateX(100%)}
+  html[dir="ltr"] .sidebar{transform:translateX(-100%)}
+  .sidebar.mobile-open{transform:translateX(0)}
+  .app.menu-hidden .restore-menu-btn{display:none}
+  .main{margin-inline-start:0}
+  .topbar{height:72px;padding:0 12px;gap:8px}
+  .mobile-logo{display:block;font-size:19px}
+  .searchbox{height:42px;width:auto;flex:1;padding:0 11px;gap:8px}
+  .searchbox input{font-size:14px}
+  .lang-select{height:38px;padding:0 8px;font-size:12px}
+  .icon-btn{height:38px;padding:0 9px;font-size:16px}
+  .content{padding:8px 12px 44px}
+  .hero{flex:0 0 100%;height:360px;border-radius:14px}
+  .hero-info{width:100%;padding:18px}
+  .hero p{-webkit-line-clamp:2;font-size:13px}
+  .movie-card{flex:0 0 195px;height:130px}
+  .mini-poster{flex-basis:132px;height:196px}
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .grid .movie-card{height:126px}
+  .detail{grid-template-columns:1fr;gap:12px}
+  .detail img{max-width:170px;margin:0 auto}
+  .episodes-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <aside class="sidebar" id="sidebar">
+    <div class="logo" id="brandLogo">ثابت</div>
+    <nav class="nav" id="nav">
+      <button class="active" data-page="home"><span class="ico">⌂</span><span data-i18n="home">الرئيسية</span></button>
+      <button data-page="search"><span class="ico">⌕</span><span data-i18n="search">بحث</span></button>
+      <button data-page="live"><span class="ico">◉</span><span data-i18n="live">مباشر</span></button>
+      <button data-page="movies"><span class="ico">▣</span><span data-i18n="movies">أفلام</span></button>
+      <button data-page="tv"><span class="ico">▣</span><span data-i18n="tv">مسلسلات</span></button>
+      <button data-page="anime"><span class="ico">✦</span><span data-i18n="anime">أنمي</span></button>
+      <button data-page="favourites"><span class="ico">♡</span><span data-i18n="favourites">قائمتي</span></button>
+      <button data-page="sports"><span class="ico">⚽</span><span data-i18n="sports">الكورة والنتائج</span></button>
+      <button data-page="settings"><span class="ico">⚙</span><span data-i18n="settings">الإعدادات</span></button>
+    </nav>
+    <div class="sidebar-bottom">
+      <button class="hide-menu" id="hideMenu">‹ <span data-i18n="hideMenu">إخفاء القائمة</span></button>
+    </div>
+  </aside>
+
+  <div class="shade" id="shade"></div>
+
+  <button class="restore-menu-btn" id="restoreMenuBtn">☰ <span data-i18n="showMenu">إظهار القائمة</span></button>
+
+  <main class="main">
+    <header class="topbar">
+      <button class="icon-btn" id="mobileMenu" aria-label="Menu">☰</button>
+      <div class="mobile-logo" id="mobileLogo">ثابت</div>
+      <div class="searchbox">
+        <span>⌕</span>
+        <input id="searchInput" data-i18n-ph="searchPh" placeholder="ابحث عن فيلم أو مسلسل أو أنمي...">
+      </div>
+      <div class="top-actions">
+        <select class="lang-select" id="langSelect" aria-label="Language">
+          <option value="ar">العربية</option>
+          <option value="en">English</option>
+          <option value="fr">Français</option>
+        </select>
+        <button class="icon-btn" id="settingsQuickBtn" title="Settings">⚙</button>
+      </div>
+    </header>
+
+    <div class="content" id="content"></div>
+  </main>
+</div>
+
+<div class="modal hidden" id="modal">
+  <div class="modal-box">
+    <div class="modal-top"><strong id="modalHeading"></strong><button class="close" id="closeModal">✕</button></div>
+    <div id="modalContent"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const TMDB = 'efe731a1334a9e024ef724827361fcb2';
+const IMG = 'https://image.tmdb.org/t/p/';
+const STREAM_HOST = ['bingeapi', 'st'].join('.');
+const COLORS = [
+  {hex:'#e50914', ar:'أحمر', en:'Red'},
+  {hex:'#d4af37', ar:'ذهبي', en:'Gold'},
+  {hex:'#2563eb', ar:'أزرق', en:'Blue'},
+  {hex:'#06b6d4', ar:'سماوي', en:'Cyan'},
+  {hex:'#10b981', ar:'زمردي', en:'Emerald'}
+];
+const GENRES = {
+  28:{ar:'أكشن',en:'Action'},12:{ar:'مغامرة',en:'Adventure'},16:{ar:'أنمي',en:'Anime'},
+  35:{ar:'كوميدي',en:'Comedy'},80:{ar:'جريمة',en:'Crime'},18:{ar:'دراما',en:'Drama'},
+  27:{ar:'رعب',en:'Horror'},9648:{ar:'غموض',en:'Mystery'},878:{ar:'خيال علمي',en:'Sci-Fi'},
+  53:{ar:'إثارة',en:'Thriller'}
+};
+const I18N = {
+  ar:{dir:'rtl',lang:'ar',tmdb:'ar-SA',brand:'ثابت',home:'الرئيسية',search:'بحث',live:'مباشر',movies:'أفلام',tv:'مسلسلات',anime:'أنمي',favourites:'قائمتي',sports:'الكورة والنتائج',settings:'الإعدادات',hideMenu:'إخفاء القائمة',showMenu:'إظهار القائمة',searchPh:'ابحث عن فيلم أو مسلسل أو أنمي...',latest:'المقاطع الأخيرة',continueW:'أكمل المشاهدة',cast:'الممثلين',seasons:'المواسم والحلقات',watchNow:'مشاهدة الآن',addList:'قائمتي',colors:'ألوان التطبيق',language:'لغة الواجهة'},
+  en:{dir:'ltr',lang:'en',tmdb:'en-US',brand:'THABIT',home:'Home',search:'Search',live:'Live',movies:'Movies',tv:'TV Shows',anime:'Anime',favourites:'Favourites',sports:'Football',settings:'Settings',hideMenu:'Hide menu',showMenu:'Show menu',searchPh:'Search movies, TV shows, anime...',latest:'Latest',continueW:'Continue Watching',cast:'Cast',seasons:'Seasons & Episodes',watchNow:'Watch now',addList:'Favourites',colors:'App Colors',language:'Interface Language'},
+  fr:{dir:'ltr',lang:'fr',tmdb:'fr-FR',brand:'THABIT',home:'Accueil',search:'Recherche',live:'Direct',movies:'Films',tv:'Séries',anime:'Animés',favourites:'Favoris',sports:'Football',settings:'Paramètres',hideMenu:'Masquer',showMenu:'Afficher',searchPh:'Rechercher un film ou une série...',latest:'Derniers ajouts',continueW:'Reprendre',cast:'Distribution',seasons:'Saisons & Épisodes',watchNow:'Regarder',addList:'Favoris',colors:'Couleurs',language:'Langue'}
+};
+
+const state = {
+  lang: localStorage.getItem('thabit_lang') || 'ar',
+  accent: localStorage.getItem('thabit_accent') || '#e50914',
+  menuHidden: localStorage.getItem('thabit_menu_hidden') === '1',
+  page: 'home',
+  watchlist: JSON.parse(localStorage.getItem('thabit_favs') || '[]'),
+  progress: JSON.parse(localStorage.getItem('thabit_progress') || '{}'),
+  cache: [],
+  genreFilter: 'all'
+};
+
+const $ = s => document.querySelector(s);
+const T = () => I18N[state.lang] || I18N.ar;
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const img = (p, sz='w500') => p ? IMG + sz + p : 'https://placehold.co/600x400/181818/eeeeee?text=THABIT';
+const titleOf = x => x.title || x.name || 'Untitled';
+const genreName = x => {
+  const ids = x.genre_ids || (x.genres ? x.genres.map(g => g.id) : []);
+  const hit = ids.map(id => GENRES[id]).find(Boolean);
+  return hit ? (state.lang === 'ar' ? hit.ar : hit.en) : (state.lang === 'ar' ? 'مميز' : 'Featured');
+};
+
+function toast(msg){
+  const el = $('#toast'); el.textContent = msg; el.classList.add('show');
+  clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.remove('show'), 2200);
+}
+
+function applyMenuState(){
+  const isMobile = innerWidth <= 768;
+  $('#app').classList.toggle('menu-hidden', !isMobile && state.menuHidden);
+  if(!isMobile){
+    $('#sidebar').classList.remove('mobile-open');
+    $('#shade').classList.remove('show');
+  }
+}
+
+function setMenuHidden(hidden){
+  state.menuHidden = hidden;
+  localStorage.setItem('thabit_menu_hidden', hidden ? '1' : '0');
+  applyMenuState();
+}
+
+function applyLang(){
+  const cfg = T();
+  document.documentElement.lang = cfg.lang;
+  document.documentElement.dir = cfg.dir;
+  $('#langSelect').value = state.lang;
+  $('#brandLogo').textContent = cfg.brand;
+  $('#mobileLogo').textContent = cfg.brand;
+  document.querySelectorAll('[data-i18n]').forEach(el => el.textContent = cfg[el.dataset.i18n] || el.textContent);
+  document.querySelectorAll('[data-i18n-ph]').forEach(el => el.placeholder = cfg[el.dataset.i18nPh] || el.placeholder);
+  localStorage.setItem('thabit_lang', state.lang);
+}
+
+function applyAccent(hex){
+  state.accent = hex;
+  document.documentElement.style.setProperty('--accent', hex);
+  localStorage.setItem('thabit_accent', hex);
+  document.querySelectorAll('.swatch-btn').forEach(b => b.classList.toggle('active', b.dataset.color.toLowerCase() === hex.toLowerCase()));
+  const pk = $('#settingsPicker'); if(pk) pk.value = hex;
+}
+
+async function api(path){
+  try{
+    const r = await fetch(`https://api.themoviedb.org/3${path}${path.includes('?')?'&':'?'}api_key=${TMDB}&language=${T().tmdb}`);
+    if(!r.ok) throw new Error(r.status);
+    return await r.json();
+  }catch{ return {results:[]}; }
+}
+
+function card(x, poster=false){
+  const id = x.id;
+  const type = x.media_type || (x.first_air_date ? 'tv' : 'movie');
+  const p = state.progress[id];
+  const pct = p ? Math.min(100, Math.round(((p.episode||1)/Math.max(p.total||12,p.episode||1))*100)) : 0;
+  return `
+    <article class="movie-card ${poster?'mini-poster':''}" data-id="${id}" data-type="${type}">
+      <img loading="lazy" src="${img(poster?(x.poster_path||x.backdrop_path):(x.backdrop_path||x.poster_path))}" alt="${esc(titleOf(x))}">
+      <span class="card-tag">${esc(genreName(x))}</span>
+      <span class="card-rating">${x.vote_average?Number(x.vote_average).toFixed(1)+' ★':'NEW'}</span>
+      <span class="card-label">${esc(titleOf(x))}</span>
+      ${p?`<span class="episode-chip">S${p.season||1} • E${p.episode||1}</span><span class="progress"><span style="width:${pct}%"></span></span>`:''}
+    </article>`;
+}
+
+function section(title, items, poster=false, key=''){
+  return `<section class="section"><div class="section-head"><h2>${title}</h2><button class="see-all" data-see="${key}">${state.lang==='ar'?'عرض الكل ←':'See all →'}</button></div><div class="cards">${items.map(x=>card(x,poster)).join('')||'<div class="empty">—</div>'}</div></section>`;
+}
+
+async function renderHome(){
+  const cfg = T();
+  $('#content').innerHTML = '<div class="empty">...</div>';
+  const [tr, lat, tv, an] = await Promise.all([
+    api('/trending/all/week'), api('/movie/now_playing'), api('/tv/on_the_air'), api('/discover/tv?with_genres=16&sort_by=popularity.desc')
+  ]);
+  const heroItems = (tr.results||[]).filter(x=>x.media_type!=='person'&&x.backdrop_path).slice(0,4);
+  state.cache = [...(tr.results||[]),...(lat.results||[]),...(tv.results||[]),...(an.results||[])];
+  const casts = {};
+  await Promise.all(heroItems.map(async x=>{
+    const t = x.media_type||(x.first_air_date?'tv':'movie');
+    const c = await api(`/${t}/${x.id}/credits`);
+    casts[x.id] = (c.cast||[]).slice(0,3);
+  }));
+  const cont = Object.values(state.progress).map(v=>v.item).filter(Boolean);
+  $('#content').innerHTML = `
+    <div class="hero-carousel">${heroItems.map(x=>{
+      const t = x.media_type||(x.first_air_date?'tv':'movie');
+      const cast = casts[x.id]||[];
+      return `<div class="hero" style="background-image:url('${img(x.backdrop_path,'w1280')}')"><div class="hero-info">
+        <div class="tags"><span class="tag">${esc(genreName(x))}</span><span class="tag rating">${x.vote_average?Number(x.vote_average).toFixed(1)+' ★':'★'}</span></div>
+        <h1>${esc(titleOf(x))}</h1>
+        <div class="meta"><span>${(x.release_date||x.first_air_date||'').slice(0,4)||'2026'}</span><span class="age">16+</span></div>
+        <p>${esc(x.overview||'')}</p>
+        <div class="cast-row"><div class="cast-avatars">${cast.map(c=>`<img src="${img(c.profile_path,'w185')}" alt="">`).join('')}</div><span>${cast.map(c=>esc(c.name)).join('، ')}</span></div>
+        <div class="hero-buttons"><button class="primary-btn" onclick="openDetails(${x.id},'${t}')">▶ ${cfg.watchNow}</button><button class="ghost-btn" onclick="toggleFavById(${x.id},'${t}')">＋ ${cfg.addList}</button></div>
+      </div></div>`;
+    }).join('')}</div>
+    <div class="filters">${['all',28,27,18,35,878,53].map(g=>`<button class="filter ${state.genreFilter===g?'active':''}" data-genre="${g}">${g==='all'?(state.lang==='ar'?'الكل':'All'):(GENRES[g][state.lang]||GENRES[g].en)}</button>`).join('')}</div>
+    ${section(cfg.latest, lat.results||[], false, 'movies')}
+    ${cont.length ? section(cfg.continueW, cont, true, 'favourites') : ''}
+    ${section(cfg.tv, tv.results||[], false, 'tv')}
+    ${section(cfg.anime, an.results||[], true, 'anime')}
+  `;
+}
+
+async function renderPage(page){
+  state.page = page;
+  document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===page));
+  if(page==='home') return renderHome();
+  if(page==='favourites'){
+    $('#content').innerHTML = `<h1 class="page-title">${T().favourites}</h1><div class="grid">${state.watchlist.map(x=>card(x,true)).join('')||'<div class="empty">—</div>'}</div>`;
+    return;
+  }
+  if(page==='settings'){
+    $('#content').innerHTML = `
+      <h1 class="page-title">${T().settings}</h1>
+      <div class="settings-panel">
+        <div><h3>${T().colors}</h3><div class="swatch-row">${COLORS.map(c=>`<button class="swatch-btn ${state.accent.toLowerCase()===c.hex?'active':''}" data-color="${c.hex}"><i style="background:${c.hex}"></i>${state.lang==='ar'?c.ar:c.en}</button>`).join('')} <input type="color" id="settingsPicker" value="${state.accent}"></div></div>
+        <div><h3>${T().language}</h3><select class="lang-select" id="settingsLang"><option value="ar" ${state.lang==='ar'?'selected':''}>العربية</option><option value="en" ${state.lang==='en'?'selected':''}>English</option><option value="fr" ${state.lang==='fr'?'selected':''}>Français</option></select></div>
+      </div>`;
+    $('#settingsPicker').oninput = e => applyAccent(e.target.value);
+    $('#settingsLang').onchange = e => { state.lang = e.target.value; applyLang(); renderPage('settings'); };
+    return;
+  }
+  const path = page==='movies'?'/movie/popular':page==='tv'?'/tv/popular':page==='anime'?'/discover/tv?with_genres=16&sort_by=popularity.desc':'/trending/all/week';
+  const d = await api(path);
+  const items = (d.results||[]).map(x=>({...x,media_type:page==='movies'?'movie':'tv'}));
+  state.cache = items;
+  $('#content').innerHTML = `<h1 class="page-title">${T()[page]||page}</h1><div class="grid">${items.map(x=>card(x,true)).join('')}</div>`;
+}
+
+async function openDetails(id, type='movie'){
+  let kind = type === 'tv' ? 'tv' : 'movie';
+  let d = await api(`/${kind}/${id}`);
+  if(!d || !d.id){ kind = kind === 'tv' ? 'movie' : 'tv'; d = await api(`/${kind}/${id}`); }
+  if(!d || !d.id) return toast(state.lang==='ar'?'تعذر تحميل التفاصيل':'Failed to load details');
+  const credits = await api(`/${kind}/${id}/credits`);
+  const prog = state.progress[id] || {season:1,episode:1};
+  const cast = (credits.cast||[]).slice(0,8);
+  const seasons = (d.seasons||[]).filter(s=>s.season_number>=1);
+  $('#modalHeading').textContent = titleOf(d);
+  $('#modalContent').innerHTML = `
+    <div class="detail">
+      <img src="${img(d.poster_path)}" alt="">
+      <div>
+        <div class="tags"><span class="tag">${esc(genreName(d))}</span><span class="tag rating">${d.vote_average?Number(d.vote_average).toFixed(1)+' ★':'★'}</span></div>
+        <h2>${esc(titleOf(d))}</h2>
+        <p>${esc(d.overview||'')}</p>
+        <div class="hero-buttons"><button class="primary-btn" id="favModalBtn">♡ ${T().addList}</button></div>
+      </div>
+    </div>
+    ${cast.length?`<h3 style="margin-top:20px">${T().cast}</h3><div class="cast-grid">${cast.map(c=>`<div class="cast-card"><img src="${img(c.profile_path,'w185')}" alt=""><strong>${esc(c.name)}</strong><small>${esc(c.character||'')}</small></div>`).join('')}</div>`:''}
+    ${kind==='tv'&&seasons.length?`<h3 style="margin-top:20px">${T().seasons}</h3><div class="seasons-tabs" id="seasonsTabs">${seasons.map(s=>`<button class="season-tab ${s.season_number===prog.season?'active':''}" data-sn="${s.season_number}">${esc(s.name||'S'+s.season_number)}</button>`).join('')}</div><div class="episodes-grid" id="episodesGrid"></div>`:''}
+    <div class="player"><iframe id="streamFrame" allowfullscreen allow="autoplay; fullscreen; encrypted-media" src="https://${STREAM_HOST}/embed/${kind}/${id}${kind==='tv'?`/${prog.season}/${prog.episode}`:''}"></iframe></div>
+  `;
+  $('#modal').classList.remove('hidden');
+  $('#favModalBtn').onclick = () => toggleFav({...d,media_type:kind});
+  if(kind==='tv'&&seasons.length){
+    const loadEps = async sn => {
+      const sd = await api(`/tv/${id}/season/${sn}`);
+      const eps = sd.episodes||[];
+      $('#episodesGrid').innerHTML = eps.map(ep=>`<button class="ep-card ${ep.episode_number===prog.episode&&sn===prog.season?'active':''}" data-sn="${sn}" data-ep="${ep.episode_number}" data-total="${eps.length}"><img src="${img(ep.still_path,'w300')}" alt=""><div><strong>E${ep.episode_number} • ${esc(ep.name||'')}</strong><small>${esc(ep.overview||'')}</small></div></button>`).join('');
+      $('#episodesGrid').onclick = e => {
+        const b = e.target.closest('.ep-card'); if(!b) return;
+        const sNum=+b.dataset.sn, eNum=+b.dataset.ep, tot=+b.dataset.total||12;
+        state.progress[id] = {season:sNum,episode:eNum,total:tot,item:{...d,id,media_type:'tv'}};
+        localStorage.setItem('thabit_progress', JSON.stringify(state.progress));
+        $('#streamFrame').src = `https://${STREAM_HOST}/embed/tv/${id}/${sNum}/${eNum}`;
+        $('#episodesGrid').querySelectorAll('.ep-card').forEach(x=>x.classList.remove('active'));
+        b.classList.add('active');
+        toast(`S${sNum} • E${eNum}`);
+      };
+    };
+    $('#seasonsTabs').onclick = e => {
+      const b = e.target.closest('.season-tab'); if(!b) return;
+      $('#seasonsTabs').querySelectorAll('.season-tab').forEach(x=>x.classList.remove('active'));
+      b.classList.add('active'); loadEps(+b.dataset.sn);
+    };
+    loadEps(prog.season||1);
+  }
+}
+
+function toggleFav(item){
+  const i = state.watchlist.findIndex(x=>x.id===item.id);
+  if(i>=0) state.watchlist.splice(i,1); else state.watchlist.unshift(item);
+  localStorage.setItem('thabit_favs', JSON.stringify(state.watchlist));
+  toast(i>=0?'Removed':'Added');
+  if(state.page==='favourites') renderPage('favourites');
+}
+function toggleFavById(id,type){ toggleFav(state.cache.find(x=>x.id===id)||{id,media_type:type}); }
+
+async function runSearch(q){
+  const clean = q.trim();
+  if(!clean) return renderHome();
+  const [m, t] = await Promise.all([api(`/search/movie?query=${encodeURIComponent(clean)}`), api(`/search/tv?query=${encodeURIComponent(clean)}`)]);
+  const items = [...(t.results||[]).map(x=>({...x,media_type:'tv'})), ...(m.results||[]).map(x=>({...x,media_type:'movie'}))];
+  state.cache = items;
+  $('#content').innerHTML = `<h1 class="page-title">${T().search}: ${esc(clean)}</h1><div class="grid">${items.map(x=>card(x,true)).join('')||'<div class="empty">—</div>'}</div>`;
+}
+
+let stTimer = null;
+$('#searchInput').addEventListener('input', e => { clearTimeout(stTimer); stTimer = setTimeout(() => runSearch(e.target.value), 350); });
+$('#nav').onclick = e => {
+  const b = e.target.closest('[data-page]'); if(!b) return;
+  renderPage(b.dataset.page);
+  if(innerWidth<=768){ $('#sidebar').classList.remove('mobile-open'); $('#shade').classList.remove('show'); }
+};
+$('#langSelect').onchange = e => { state.lang = e.target.value; applyLang(); renderPage(state.page); };
+$('#settingsQuickBtn').onclick = () => renderPage('settings');
+$('#hideMenu').onclick = () => setMenuHidden(true);
+$('#restoreMenuBtn').onclick = () => setMenuHidden(false);
+$('#mobileMenu').onclick = () => {
+  if(innerWidth<=768){ $('#sidebar').classList.toggle('mobile-open'); $('#shade').classList.toggle('show'); }
+  else setMenuHidden(!state.menuHidden);
+};
+$('#shade').onclick = () => { $('#sidebar').classList.remove('mobile-open'); $('#shade').classList.remove('show'); };
+window.addEventListener('resize', applyMenuState);
+$('#closeModal').onclick = () => { $('#modal').classList.add('hidden'); const f=$('#streamFrame'); if(f) f.src=''; if(state.page==='home') renderHome(); };
+$('#modal').onclick = e => { if(e.target.id==='modal') $('#closeModal').click(); };
+$('#content').addEventListener('click', e => {
+  const sw = e.target.closest('.swatch-btn'); if(sw) return applyAccent(sw.dataset.color);
+  const g = e.target.closest('[data-genre]');
+  if(g){
+    state.genreFilter = g.dataset.genre==='all'?'all':+g.dataset.genre;
+    $('#content').querySelectorAll('[data-genre]').forEach(x=>x.classList.toggle('active',x===g));
+    $('#content').querySelectorAll('.cards .movie-card').forEach(el=>{
+      const item = state.cache.find(x=>x.id===+el.dataset.id);
+      el.style.display = state.genreFilter==='all' || (item?.genre_ids||[]).includes(state.genreFilter) ? '' : 'none';
+    });
+    return;
+  }
+  const see = e.target.closest('[data-see]'); if(see?.dataset.see) return renderPage(see.dataset.see);
+  const c = e.target.closest('.movie-card[data-id]'); if(c) openDetails(c.dataset.id, c.dataset.type);
+});
+
+applyLang();
+applyAccent(state.accent);
+applyMenuState();
+renderHome();
+</script>
+</body>
+</html>
